@@ -9,8 +9,7 @@ export default function AppLayout({
   return (
     <RoomProvider>
       <div className="flex min-h-screen bg-background">
-        <AppSidebar />
-        <main className="flex-1">
+        <main className="flex-1 flex">
           {children}
         </main>
       </div>

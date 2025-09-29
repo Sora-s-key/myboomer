@@ -82,7 +82,7 @@ export async function updateUserProfile(userId: string, data: Partial<User>) {
 
 const CREATION_THRESHOLD = 3;
 const MAX_ROOM_SIZE = 10;
-const ROOM_LIFESPAN_MS = 120 * 1000; // 2 minutes
+const ROOM_LIFESPAN_MINUTES = 5;
 
 // Utility to find a room a user is in
 const findUserRoom = (userId: string): Room | undefined => {
@@ -91,13 +91,28 @@ const findUserRoom = (userId: string): Room | undefined => {
 
 // Clean up expired rooms
 const cleanupExpiredRooms = () => {
-  const now = Date.now();
+  const now = new Date();
   for (const [roomId, room] of serverState.rooms.entries()) {
-    if (room.expiresAt < now) {
+    if (room.expiresAt < now.getTime()) {
       serverState.rooms.delete(roomId);
     }
   }
 };
+
+const getNextExpiryTime = () => {
+    const now = new Date();
+    const minutes = now.getMinutes();
+    const nextSlot = Math.ceil((minutes + 1) / ROOM_LIFESPAN_MINUTES) * ROOM_LIFESPAN_MINUTES;
+    const expiry = new Date();
+    expiry.setMinutes(nextSlot, 0, 0);
+
+    // If the next slot is in the next hour
+    if (nextSlot >= 60) {
+        expiry.setHours(expiry.getHours() + 1, nextSlot - 60, 0, 0);
+    }
+
+    return expiry.getTime();
+}
 
 export async function findOrCreateRoom(userId: string): Promise<{ roomId: string | null; queuePosition: number | null }> {
   cleanupExpiredRooms();
@@ -132,7 +147,7 @@ export async function findOrCreateRoom(userId: string): Promise<{ roomId: string
   if (serverState.queue.length >= CREATION_THRESHOLD) {
     const now = Date.now();
     const newRoomId = `room-${now}`;
-    const roomMembers = serverState.queue.splice(0, CREATION_THRESHOLD).map(id => serverState.users.get(id)!);
+    const roomMembers = serverState.queue.splice(0, Math.min(serverState.queue.length, MAX_ROOM_SIZE)).map(id => serverState.users.get(id)!);
 
     const topicResult = await generateTopicOfTheDay({ roomDescription: "A new chat room for people interested in technology, movies, music, and more." });
 
@@ -140,7 +155,7 @@ export async function findOrCreateRoom(userId: string): Promise<{ roomId: string
       id: newRoomId,
       members: roomMembers,
       createdAt: now,
-      expiresAt: now + ROOM_LIFESPAN_MS,
+      expiresAt: getNextExpiryTime(),
       topic: topicResult.topic
     };
 

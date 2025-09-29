@@ -31,12 +31,13 @@ export function RoomProvider({ children }: { children: ReactNode }) {
     setIsSearching(true);
     setError(null);
     try {
+      // We set isDisbanded to false as soon as user starts searching for a new room
+      setIsDisbanded(false);
       const { roomId } = await findOrCreateRoom(userId);
       if (roomId) {
         const roomData = await getRoomState(roomId);
         setRoom(roomData);
         setQueueStatus(null);
-        setIsDisbanded(false);
       }
     } catch (e) {
       setError('Failed to find or create a room.');
@@ -79,7 +80,7 @@ export function RoomProvider({ children }: { children: ReactNode }) {
             setIsDisbanded(true);
         }
       }
-    } else if (!isDisbanded) {
+    } else if (!isSearching) { // only poll queue if not actively searching
       // If not in a room, check queue status
       const status = await getServerQueueStatus(user.id);
       setQueueStatus(status);
@@ -95,7 +96,7 @@ export function RoomProvider({ children }: { children: ReactNode }) {
       }
     }
     setLoading(false);
-  }, [user, room, isDisbanded]);
+  }, [user, room, isSearching]);
 
 
   useEffect(() => {
