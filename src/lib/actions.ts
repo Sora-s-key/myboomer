@@ -117,61 +117,80 @@ const getNextExpiryTime = () => {
 export async function findOrCreateRoom(userId: string): Promise<{ roomId: string | null; queuePosition: number | null }> {
   cleanupExpiredRooms();
 
+  const currentUser = serverState.users.get(userId);
+  if (!currentUser) {
+    // Should not happen if user is logged in
+    return { roomId: null, queuePosition: null };
+  }
+
   // 1. Check if user is already in a room
   const existingRoom = findUserRoom(userId);
   if (existingRoom) {
     return { roomId: existingRoom.id, queuePosition: null };
   }
 
-  // 2. Add user to queue if not already there
+  // Add user to queue if not already there
   if (!serverState.queue.includes(userId)) {
       serverState.queue.push(userId);
   }
 
-  // 3. Try to assign to an existing, non-full room
+  // Special logic for mock users to ensure they are together for testing
+  const isMockUser = mockUsers.some(u => u.id === userId);
+  if (isMockUser) {
+    mockUsers.forEach(mockUser => {
+      if (mockUser.id !== userId && !serverState.queue.includes(mockUser.id) && !findUserRoom(mockUser.id)) {
+        serverState.queue.push(mockUser.id);
+      }
+    });
+  }
+
+  // 2. Try to assign to an existing, non-full room
   const availableRoom = Array.from(serverState.rooms.values()).find(
     r => r.members.length < MAX_ROOM_SIZE
   );
 
   if (availableRoom) {
-    const user = serverState.users.get(userId);
-    if (user && !availableRoom.members.some(m => m.id === userId)) {
-      availableRoom.members.push(user);
+    if (!availableRoom.members.some(m => m.id === userId)) {
+      availableRoom.members.push(currentUser);
       serverState.queue = serverState.queue.filter(id => id !== userId);
       revalidatePath('/chat');
       return { roomId: availableRoom.id, queuePosition: null };
     }
   }
 
-  // 4. If queue is large enough, create a new room
+  // 3. If queue is large enough, create a new room
   if (serverState.queue.length >= CREATION_THRESHOLD) {
     const now = Date.now();
     const newRoomId = `room-${now}`;
-    const roomMembers = serverState.queue.splice(0, Math.min(serverState.queue.length, MAX_ROOM_SIZE)).map(id => serverState.users.get(id)!);
+    
+    // Take up to MAX_ROOM_SIZE users from the queue for the new room
+    const usersForNewRoom = serverState.queue.splice(0, Math.min(serverState.queue.length, CREATION_THRESHOLD));
+    const roomMembers = usersForNewRoom.map(id => serverState.users.get(id)!).filter(Boolean);
 
-    const topicResult = await generateTopicOfTheDay({ roomDescription: "A new chat room for people interested in technology, movies, music, and more." });
+    if (roomMembers.length > 0) {
+        const topicResult = await generateTopicOfTheDay({ roomDescription: "A new chat room for people interested in technology, movies, music, and more." });
 
-    const newRoom: Room = {
-      id: newRoomId,
-      members: roomMembers,
-      createdAt: now,
-      expiresAt: getNextExpiryTime(),
-      topic: topicResult.topic
-    };
+        const newRoom: Room = {
+          id: newRoomId,
+          members: roomMembers,
+          createdAt: now,
+          expiresAt: getNextExpiryTime(),
+          topic: topicResult.topic
+        };
 
-    serverState.rooms.set(newRoomId, newRoom);
-    revalidatePath('/chat');
+        serverState.rooms.set(newRoomId, newRoom);
+        revalidatePath('/chat');
 
-    // If the current user was one of the ones moved, return the new room ID
-    if (roomMembers.some(m => m.id === userId)) {
-      return { roomId: newRoom.id, queuePosition: null };
+        if (roomMembers.some(m => m.id === userId)) {
+          return { roomId: newRoom.id, queuePosition: null };
+        }
     }
   }
   
-  // 5. If nothing else, user remains in queue
+  // 4. If nothing else, user remains in queue
   const queuePosition = serverState.queue.indexOf(userId) + 1;
   revalidatePath('/chat');
-  return { roomId: null, queuePosition };
+  return { roomId: null, queuePosition: queuePosition > 0 ? queuePosition : null };
 }
 
 export async function getRoomState(roomId: string): Promise<Room | null> {
