@@ -24,8 +24,8 @@ export function Logo({ className }: { className?: string }) {
           />
         </svg>
       </div>
-      <h1 className="font-headline text-2xl font-bold text-foreground">
-        BoomerRing
+      <h1 className="text-2xl font-bold text-foreground">
+        Vortex Chat
       </h1>
     </div>
   );

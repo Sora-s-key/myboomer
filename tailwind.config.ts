@@ -17,9 +17,8 @@ export default {
     },
     extend: {
       fontFamily: {
-        body: ['Arial', 'Helvetica', 'sans-serif'],
-        headline: ['"Times New Roman"', 'serif'],
-        code: ['"Courier New"', 'monospace'],
+        sans: ['Inter', 'sans-serif'],
+        mono: ['Source Code Pro', 'monospace'],
       },
       colors: {
         background: 'hsl(var(--background))',

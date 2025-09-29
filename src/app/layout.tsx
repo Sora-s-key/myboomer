@@ -17,7 +17,7 @@ export default function RootLayout({
     <html lang="en">
       <head>
       </head>
-      <body className="font-body antialiased">
+      <body className="antialiased">
         <AuthProvider>
           {children}
           <Toaster />
