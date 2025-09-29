@@ -2,7 +2,7 @@
 
 import { createContext, useState, useEffect, ReactNode, useCallback } from 'react';
 import type { Room } from '@/lib/types';
-import { useAuth } from './auth-context';
+import { useAuth } from '@/hooks/use-auth';
 import { findOrCreateRoom, getRoomState, leaveQueue, getQueueStatus as getServerQueueStatus, handleRoomDisband } from '@/lib/actions';
 
 interface RoomContextType {
