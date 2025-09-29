@@ -30,7 +30,7 @@ export default function ChatPage() {
   }
 
   return (
-    <div className="flex h-full w-full">
+    <div className="flex h-screen w-full bg-background">
       <RoomSidebar />
       <div className="flex-1">
         {room && !isDisbanded ? <ChatRoom /> : <FindRoom />}

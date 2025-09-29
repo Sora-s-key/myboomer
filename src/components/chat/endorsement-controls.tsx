@@ -8,6 +8,7 @@ import { Button } from "../ui/button";
 import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
 import { giveEndorsement } from '@/lib/actions';
+import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
 
 interface EndorsementControlsProps {
     room: Room;
@@ -60,36 +61,40 @@ export function EndorsementControls({ room }: EndorsementControlsProps) {
     }
 
     return (
-        <div className="flex items-center gap-2 rounded-md border p-2">
-            <span className="text-sm font-medium mr-2 hidden sm:inline">Give Endorsement:</span>
-            <Select onValueChange={(value) => setSelectedUser(value)} value={selectedUser || ""}>
-                <SelectTrigger className="w-full sm:w-[180px]">
-                    <SelectValue placeholder="Select User" />
-                </SelectTrigger>
-                <SelectContent>
-                    {otherUsers.map(member => (
-                        <SelectItem key={member.id} value={member.id}>{member.displayName}</SelectItem>
-                    ))}
-                </SelectContent>
-            </Select>
-            <Select onValueChange={(value: Badge) => setSelectedBadge(value)} value={selectedBadge || ""}>
-                <SelectTrigger className="w-full sm:w-[150px]">
-                    <SelectValue placeholder="Select Badge" />
-                </SelectTrigger>
-                <SelectContent>
-                    {Object.entries(badgeDetails).map(([key, {icon: Icon, name}]) => (
-                        <SelectItem key={key} value={key}>
-                            <div className="flex items-center gap-2">
-                                <Icon className="h-4 w-4"/> {name}
-                            </div>
-                        </SelectItem>
-                    ))}
-                </SelectContent>
-            </Select>
-            <Button onClick={handleGiveEndorsement} disabled={!selectedUser || !selectedBadge || isSubmitting}>
-                {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin"/> : <Send className="h-4 w-4" />}
-                <span className="hidden sm:inline ml-2">Give</span>
-            </Button>
-        </div>
+        <Card className="bg-card/50">
+            <CardHeader className="p-3">
+                <CardTitle className="text-base">Endorsements</CardTitle>
+            </CardHeader>
+            <CardContent className="p-3 pt-0 space-y-2">
+                <Select onValueChange={(value) => setSelectedUser(value)} value={selectedUser || ""}>
+                    <SelectTrigger className="w-full">
+                        <SelectValue placeholder="Select User" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        {otherUsers.map(member => (
+                            <SelectItem key={member.id} value={member.id}>{member.displayName}</SelectItem>
+                        ))}
+                    </SelectContent>
+                </Select>
+                <Select onValueChange={(value: Badge) => setSelectedBadge(value)} value={selectedBadge || ""}>
+                    <SelectTrigger className="w-full">
+                        <SelectValue placeholder="Select Badge" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        {Object.entries(badgeDetails).map(([key, {icon: Icon, name}]) => (
+                            <SelectItem key={key} value={key}>
+                                <div className="flex items-center gap-2">
+                                    <Icon className="h-4 w-4"/> {name}
+                                </div>
+                            </SelectItem>
+                        ))}
+                    </SelectContent>
+                </Select>
+                <Button onClick={handleGiveEndorsement} disabled={!selectedUser || !selectedBadge || isSubmitting} className="w-full">
+                    {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin"/> : <Send className="h-4 w-4" />}
+                    <span className="ml-2">Give Endorsement</span>
+                </Button>
+            </CardContent>
+        </Card>
     );
 }
