@@ -2,7 +2,7 @@ import type { User, Room } from './types';
 
 export const mockUsers: User[] = [
   {
-    id: 'user-1',
+    id: 'A1B2C3',
     firstName: 'Alex',
     lastName: 'Doe',
     email: 'alex@example.com',
@@ -26,7 +26,7 @@ export const mockUsers: User[] = [
     },
   },
   {
-    id: 'user-2',
+    id: 'D4E5F6',
     firstName: 'Brenda',
     lastName: 'Smith',
     email: 'brenda@example.com',
@@ -49,7 +49,7 @@ export const mockUsers: User[] = [
     },
   },
   {
-    id: 'user-3',
+    id: 'G7H8I9',
     firstName: 'Charlie',
     lastName: 'Brown',
     email: 'charlie@example.com',

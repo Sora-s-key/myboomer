@@ -11,6 +11,10 @@ export async function getUser(userId: string): Promise<User | null> {
   return serverState.users.get(userId) || null;
 }
 
+const generateUserId = () => {
+    return Math.random().toString(36).substring(2, 8).toUpperCase();
+}
+
 export async function createUser(data: {
   firstName: string;
   lastName: string;
@@ -25,7 +29,7 @@ export async function createUser(data: {
         throw new Error("A user with this email already exists.");
     }
     
-    const newId = `user-${serverState.users.size + 1}`;
+    const newId = generateUserId();
     const newUser: User = {
         id: newId,
         firstName: data.firstName,

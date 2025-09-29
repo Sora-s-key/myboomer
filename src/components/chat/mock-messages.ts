@@ -5,7 +5,7 @@ export const mockMessages: Message[] = [
         id: 'msg-1',
         roomId: 'room-1',
         sender: {
-            id: 'user-1',
+            id: 'A1B2C3',
             displayName: 'AlexD',
             avatarUrl: 'https://picsum.photos/seed/1/200/200',
             isPremium: true,
@@ -18,7 +18,7 @@ export const mockMessages: Message[] = [
         id: 'msg-2',
         roomId: 'room-1',
         sender: {
-            id: 'user-2',
+            id: 'D4E5F6',
             displayName: 'B-Smith',
             avatarUrl: 'https://picsum.photos/seed/2/200/200',
             isPremium: false,
@@ -31,7 +31,7 @@ export const mockMessages: Message[] = [
         id: 'msg-3',
         roomId: 'room-1',
         sender: {
-            id: 'user-3',
+            id: 'G7H8I9',
             displayName: 'ChuckB',
             avatarUrl: 'https://picsum.photos/seed/3/200/200',
             isPremium: false,
@@ -44,7 +44,7 @@ export const mockMessages: Message[] = [
         id: 'msg-4',
         roomId: 'room-1',
         sender: {
-            id: 'user-1',
+            id: 'A1B2C3',
             displayName: 'AlexD',
             avatarUrl: 'https://picsum.photos/seed/1/200/200',
             isPremium: true,
