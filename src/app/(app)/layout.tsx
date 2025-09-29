@@ -1,5 +1,5 @@
-import { AppSidebar } from "@/components/app-sidebar";
 import { RoomProvider } from "@/contexts/room-context";
+import { AppHeader } from "@/components/app-header";
 
 export default function AppLayout({
   children,
@@ -8,8 +8,9 @@ export default function AppLayout({
 }) {
   return (
     <RoomProvider>
-      <div className="flex min-h-screen bg-background">
-        <main className="flex-1 flex">
+      <div className="flex min-h-screen flex-col bg-background">
+        <AppHeader />
+        <main className="flex flex-1">
           {children}
         </main>
       </div>
